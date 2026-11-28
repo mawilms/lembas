@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { ArrowDownToLine, Trash2, X } from '@lucide/vue'
 import { useRoute } from 'vue-router'
-import { DeleteAddon, InstallAddon } from '@/wailsjs/go/main/App'
-import { internal } from '@/wailsjs/go/models.ts'
-import Addon = internal.Addon
+import { DeleteAddon, InstallAddon } from '@bindings/github.com/mawilms/lembas/app'
+import type { Addon } from '@bindings/github.com/mawilms/lembas/internal'
 
 const props = defineProps<{
     activeRow: number | null

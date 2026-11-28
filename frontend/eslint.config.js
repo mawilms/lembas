@@ -15,7 +15,7 @@ export default withVueTs(
         name: 'app/files-to-lint',
         files: ['**/*.{vue,ts,mts,tsx}'],
     },
-    globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**', '**/wailsjs/**']),
+    globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**', '**/bindings/**']),
     ...pluginVue.configs['flat/essential'],
     {
         rules: {

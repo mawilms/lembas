@@ -1,11 +1,10 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { createPinia, setActivePinia, storeToRefs } from 'pinia'
 import { useAddonsStore } from '@/stores/addons.ts'
-import { GetAddons } from '@/wailsjs/go/main/App'
-import { main } from '@/wailsjs/go/models.ts'
-import AddonMap = main.AddonMap
+import { GetAddons } from '@bindings/github.com/mawilms/lembas/app'
+import { AddonMap } from '@bindings/github.com/mawilms/lembas/models'
 
-vi.mock('../wailsjs/go/main/App', () => ({
+vi.mock('@bindings/github.com/mawilms/lembas/app', () => ({
     GetAddons: vi.fn(),
 }))
 
@@ -20,11 +19,11 @@ describe('getAddons', () => {
     test('fetch addons from the go backend', async () => {
         const mockResponse = new AddonMap({
             localAddons: {
-                506: { id: '506', name: 'AH Buyout Calculator' },
+                506: { id: 506, name: 'AH Buyout Calculator' },
             },
             remoteAddons: {
-                414: { id: '414', name: 'Inventory' },
-                506: { id: '506', name: 'AH Buyout Calculator' },
+                414: { id: 414, name: 'Inventory' },
+                506: { id: 506, name: 'AH Buyout Calculator' },
             },
         })
         mockedGetAddons.mockResolvedValue(mockResponse)
@@ -37,17 +36,17 @@ describe('getAddons', () => {
 
         expect(Object.values(addons.value)).toEqual([
             {
-                id: '506',
+                id: 506,
                 name: 'AH Buyout Calculator',
             },
         ])
         expect(Object.values(remoteAddons.value)).toEqual([
             {
-                id: '506',
+                id: 506,
                 name: 'AH Buyout Calculator',
             },
             {
-                id: '414',
+                id: 414,
                 name: 'Inventory',
             },
         ])
@@ -88,8 +87,6 @@ describe('setAddons', () => {
                 author: 'MuNkEy',
                 description: 'Hello World',
                 isInstalled: true,
-                localVersion: '1.0.0',
-                remoteVersion: '1.0.0',
                 archiveSize: '5 MB',
                 archiveName: 'AH Buyout Calculator.zip',
             },
@@ -107,8 +104,6 @@ describe('setAddons', () => {
                 author: 'MuNkEy',
                 description: 'Hello World',
                 isInstalled: true,
-                localVersion: '1.0.0',
-                remoteVersion: '1.0.0',
                 archiveSize: '5 MB',
                 archiveName: 'AH Buyout Calculator.zip',
             },
@@ -147,8 +142,6 @@ describe('setRemoteAddons', () => {
                 author: 'MuNkEy',
                 description: 'Hello World',
                 isInstalled: true,
-                localVersion: '1.0.0',
-                remoteVersion: '1.0.0',
                 archiveSize: '5 MB',
                 archiveName: 'AH Buyout Calculator.zip',
             },
@@ -166,8 +159,6 @@ describe('setRemoteAddons', () => {
                 author: 'MuNkEy',
                 description: 'Hello World',
                 isInstalled: true,
-                localVersion: '1.0.0',
-                remoteVersion: '1.0.0',
                 archiveSize: '5 MB',
                 archiveName: 'AH Buyout Calculator.zip',
             },

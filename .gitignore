@@ -1,9 +1,11 @@
-build/bin
-node_modules
-frontend/build
+.task
+.wails
+bin
+frontend/dist
+frontend/bindings
+frontend/node_modules
 .idea
 .vscode
 coverage.out
 go_rewrite/
 documentation/
-go_rewrite

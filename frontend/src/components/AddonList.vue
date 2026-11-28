@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { internal } from '@/wailsjs/go/models.ts'
-import { InstallAddon } from '@/wailsjs/go/main/App'
-import Addon = internal.Addon
+import { InstallAddon, UpdateAddon } from '@bindings/github.com/mawilms/lembas/app'
+import type { Addon } from '@bindings/github.com/mawilms/lembas/internal'
 
 const props = defineProps<{
     addons: Addon[]
@@ -35,14 +34,14 @@ const emit = defineEmits(['setActiveRow', 'resetRow'])
                 <button
                     v-if="item.hasUpdate"
                     class="bg-primary hover:bg-gold text-sm py-1 px-2 rounded cursor-pointer"
+                    @click.stop="async () => await UpdateAddon(item.id)"
                 >
                     Update
                 </button>
-                <p v-else-if="item.isInstalled"></p>
                 <button
-                    v-else
+                    v-else-if="!item.isInstalled"
                     class="bg-primary hover:bg-gold text-sm py-1 px-2 rounded cursor-pointer"
-                    @click="async () => await InstallAddon(item.id, false)"
+                    @click.stop="async () => await InstallAddon(item.id, false)"
                 >
                     Install
                 </button>

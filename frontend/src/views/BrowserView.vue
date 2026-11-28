@@ -11,9 +11,8 @@ import Sort from '@/components/BrowserSort.vue'
 import { storeToRefs } from 'pinia'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import type { Criteria } from '@/types/criteria.ts'
-import { EventsOff, EventsOn } from '@/wailsjs/runtime'
-import { main } from '@/wailsjs/go/models.ts'
-import AddonMap = main.AddonMap
+import { Events } from '@wailsio/runtime'
+import type { AddonMap } from '@bindings/github.com/mawilms/lembas/models'
 
 const { remoteAddons } = storeToRefs(useAddonsStore())
 const { setAddons, setRemoteAddons } = useAddonsStore()
@@ -25,8 +24,11 @@ const selectedCriteria = ref<Criteria>('Name')
 const filteredList = useFilteredList(remoteAddons, selectedCategories)
 sortAddonsByCriteria(filteredList, selectedCriteria.value)
 
+let unsubscribe: (() => void) | undefined
+
 onMounted(() => {
-    EventsOn('install:success', (addonMap: AddonMap) => {
+    unsubscribe = Events.On('install:success', (event) => {
+        const addonMap = event.data as AddonMap
         setRemoteAddons(addonMap.remoteAddons)
         setAddons(addonMap.localAddons)
         const filteredList = useFilteredList(remoteAddons, selectedCategories)
@@ -35,7 +37,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-    EventsOff('install:success')
+    unsubscribe?.()
 })
 
 watch(selectedCriteria, (criteria) => {
