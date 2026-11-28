@@ -1,7 +1,6 @@
 import { computed, type ComputedRef, type Ref, ref } from 'vue'
 import { useSearchbarStore } from '@/stores/searchbar.ts'
-import { internal } from '@/wailsjs/go/models.ts'
-import Addon = internal.Addon
+import type { Addon } from '@bindings/github.com/mawilms/lembas/internal'
 import type { Criteria } from '@/types/criteria.ts'
 
 export const extractFirstLetter = (name: string) => {

@@ -1,9 +1,9 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { GetAddons } from '@/wailsjs/go/main/App'
+import { GetAddons } from '@bindings/github.com/mawilms/lembas/app'
+import type { AddonMap } from '@bindings/github.com/mawilms/lembas/models'
 import { useSort } from '@/utils.ts'
-import { internal } from '@/wailsjs/go/models.ts'
-import Addon = internal.Addon
+import type { Addon } from '@bindings/github.com/mawilms/lembas/internal'
 
 export const useAddonsStore = defineStore('addons', () => {
     const addons = ref<Addon[]>([])
@@ -18,16 +18,28 @@ export const useAddonsStore = defineStore('addons', () => {
 
         const fetchedAddons = await GetAddons(forceReload)
 
-        addons.value = sortAddons(Object.values(fetchedAddons.localAddons), false)
-        remoteAddons.value = sortAddons(Object.values(fetchedAddons.remoteAddons), false)
+        addons.value = sortAddons(
+            Object.values(fetchedAddons.localAddons).filter((addon): addon is Addon => addon !== undefined),
+            false
+        )
+        remoteAddons.value = sortAddons(
+            Object.values(fetchedAddons.remoteAddons).filter((addon): addon is Addon => addon !== undefined),
+            false
+        )
     }
 
-    const setAddons = (newAddons: Record<number, Addon>) => {
-        addons.value = sortAddons(Object.values(newAddons), false)
+    const setAddons = (newAddons: AddonMap['localAddons']) => {
+        addons.value = sortAddons(
+            Object.values(newAddons).filter((addon): addon is Addon => addon !== undefined),
+            false
+        )
     }
 
-    const setRemoteAddons = (newAddons: Record<number, Addon>) => {
-        remoteAddons.value = sortAddons(Object.values(newAddons), false)
+    const setRemoteAddons = (newAddons: AddonMap['remoteAddons']) => {
+        remoteAddons.value = sortAddons(
+            Object.values(newAddons).filter((addon): addon is Addon => addon !== undefined),
+            false
+        )
     }
 
     return { addons, remoteAddons, setAddons, setRemoteAddons, getAddons }

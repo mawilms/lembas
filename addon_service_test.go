@@ -173,7 +173,7 @@ func TestGetLocalAddons(t *testing.T) {
 				addonModel:   &MockDatabaseModel{},
 				localAddons:  tt.localAddons,
 				remoteAddons: tt.remoteAddons,
-				settings:     &internal.Settings{DataDirectory: ""},
+				settings:     internal.Settings{DataDirectory: ""},
 			}
 
 			got := app.GetLocalAddons(true)

@@ -3,7 +3,6 @@ package main
 import (
 	"github.com/labstack/gommon/log"
 	"github.com/mawilms/lembas/internal"
-	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 type AddonMap struct {
@@ -27,7 +26,6 @@ func (a *App) GetLocalAddons(forceReload bool) AddonMap {
 		addons[e.Id] = e
 	}
 
-	// TODO: Currently bugged. local addons don't have a latestVersion entry after reloading
 	if len(a.remoteAddons) > 0 {
 		a.localAddons = internal.UpdateLocalAddons(internal.UpdateVersions(addons, a.remoteAddons))
 	} else {
@@ -85,7 +83,7 @@ func (a *App) GetAddons(forceReload bool) AddonMap {
 func (a *App) InstallAddon(id int, force bool) error {
 	addon := a.remoteAddons[id]
 
-	newAddon, err := a.installer.Install(addon, *a.settings, a.addonModel)
+	newAddon, err := a.installer.Install(addon, a.settings, a.addonModel)
 	if err != nil {
 		log.Errorf("%v", err)
 		return err
@@ -108,7 +106,7 @@ func (a *App) InstallAddon(id int, force bool) error {
 		IsInstalled: true,
 	}
 
-	runtime.EventsEmit(a.ctx, "install:success", AddonMap{
+	a.wailsApp.Event.Emit("install:success", AddonMap{
 		LocalAddons:  a.localAddons,
 		RemoteAddons: a.remoteAddons,
 	})
@@ -118,6 +116,12 @@ func (a *App) InstallAddon(id int, force bool) error {
 
 func (a *App) UpdateAddon(id int) {
 	log.Infof("%v", id)
+}
+
+func (a *App) UpdateAllAddons() {
+	for _, a := range a.localAddons {
+		log.Infof("%v", a.Id)
+	}
 }
 
 func (a *App) DeleteAddon(id int) error {
@@ -142,7 +146,7 @@ func (a *App) DeleteAddon(id int) error {
 	a.remoteAddons[id] = remoteAddon
 	delete(a.localAddons, id)
 
-	runtime.EventsEmit(a.ctx, "delete:success", AddonMap{
+	a.wailsApp.Event.Emit("delete:success", AddonMap{
 		LocalAddons:  a.localAddons,
 		RemoteAddons: a.remoteAddons,
 	})
