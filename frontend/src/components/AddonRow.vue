@@ -1,17 +1,16 @@
 <script setup lang="ts">
 import { ArrowDownToLine, Clock, Computer, HardDrive } from '@lucide/vue'
+import { Browser } from '@wailsio/runtime'
 
 import { extractFirstLetter } from '@/utils.ts'
-import { BrowserOpenURL } from '@/wailsjs/runtime'
-import { internal } from '@/wailsjs/go/models.ts'
-import Addon = internal.Addon
+import type { Addon } from '@bindings/github.com/mawilms/lembas/internal'
 
 const props = defineProps<{
     addon: Addon
 }>()
 
 const openPluginPage = (id: number) => {
-    BrowserOpenURL(`https://www.lotrointerface.com/downloads/info${id}`)
+    Browser.OpenURL(`https://www.lotrointerface.com/downloads/info${id}`)
 }
 </script>
 

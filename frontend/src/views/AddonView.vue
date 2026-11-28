@@ -6,10 +6,9 @@ import { useCategories, useFilteredList, useRemoveCategory, useSort } from '@/ut
 import { useAddonsStore } from '@/stores/addons.ts'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { EventsOff, EventsOn } from '@/wailsjs/runtime/runtime'
-import { main } from '@/wailsjs/go/models.ts'
-import { UpdateAllAddons } from '@/wailsjs/go/main/App'
-import AddonMap = main.AddonMap
+import { Events } from '@wailsio/runtime'
+import { UpdateAllAddons } from '@bindings/github.com/mawilms/lembas/app'
+import type { AddonMap } from '@bindings/github.com/mawilms/lembas/models'
 
 const { addons } = storeToRefs(useAddonsStore())
 const { setAddons, setRemoteAddons } = useAddonsStore()
@@ -22,8 +21,11 @@ const filteredList = useFilteredList(addons, selectedCategories)
 
 const { getAddons } = useAddonsStore()
 
+let unsubscribe: (() => void) | undefined
+
 onMounted(() => {
-    EventsOn('delete:success', (addonMap: AddonMap) => {
+    unsubscribe = Events.On('delete:success', (event) => {
+        const addonMap = event.data as AddonMap
         setAddons(addonMap.localAddons)
         setRemoteAddons(addonMap.remoteAddons)
         resetRow()
@@ -31,7 +33,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-    EventsOff('delete:success')
+    unsubscribe?.()
 })
 
 const reloadAddons = async () => {

@@ -2,15 +2,16 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 
-	"github.com/labstack/gommon/log"
 	"github.com/mawilms/lembas/internal"
+	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
 type App struct {
-	ctx          context.Context
+	wailsApp     *application.App
 	settings     internal.Settings
 	addonModel   internal.DatabaseInterface
 	installer    internal.InstallerInterface
@@ -19,24 +20,25 @@ type App struct {
 	remoteAddons map[int]internal.Addon
 }
 
-func NewApp() *App {
+func NewApp(wailsApp *application.App) *App {
+	return &App{wailsApp: wailsApp}
+}
+
+func (a *App) ServiceStartup(_ context.Context, _ application.ServiceOptions) error {
 	userDirectory := internal.UserDirectory{}
 	addonsDirectory, err := userDirectory.CreateAddonsDir()
 	if err != nil {
-		log.Fatalf("Got error %v", err)
-		return nil
+		return fmt.Errorf("create addons directory: %w", err)
 	}
 
 	appDataDirectory := internal.AppDataDirectory{}
 	if err := appDataDirectory.CreateLembasDir(); err != nil {
-		log.Fatalf("Got error %v", err)
-		return nil
+		return fmt.Errorf("create app data directory: %w", err)
 	}
 
 	lembasDirectory, err := appDataDirectory.GetLembasDir()
 	if err != nil {
-		log.Fatalf("Got error %v", err)
-		return nil
+		return fmt.Errorf("get app data directory: %w", err)
 	}
 
 	settings := internal.Settings{
@@ -46,26 +48,20 @@ func NewApp() *App {
 		DataDirectory:  lembasDirectory,
 		AddonDirectory: addonsDirectory}
 	if err = internal.WriteSettings(settings, lembasDirectory); err != nil {
-		log.Fatalf("Got error %v", err)
-		return nil
+		return fmt.Errorf("write settings: %w", err)
 	}
 
 	database := &internal.Database{DbUrl: filepath.Join(lembasDirectory, "db.sqlite")}
 	if err = database.SetupDb(); err != nil {
-		log.Fatalf("Got error %v", err)
-		return nil
+		return fmt.Errorf("set up database: %w", err)
 	}
 
-	return &App{
-		settings:   settings,
-		addonModel: database,
-		installer:  &internal.Installer{},
-		api: &internal.Api{
-			Url: settings.FavoritesUrl,
-		},
+	a.settings = settings
+	a.addonModel = database
+	a.installer = &internal.Installer{}
+	a.api = &internal.Api{
+		Url: settings.FavoritesUrl,
 	}
-}
 
-func (a *App) startup(ctx context.Context) {
-	a.ctx = ctx
+	return nil
 }

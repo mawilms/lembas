@@ -3,8 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { type Ref, ref } from 'vue'
 import { useFilteredList, useSort } from './utils'
 import { useSearchbarStore } from './stores/searchbar'
-import { internal } from '@/wailsjs/go/models.ts'
-import Addon = internal.Addon
+import type { Addon } from '@bindings/github.com/mawilms/lembas/internal'
 
 const createAddon = (overrides: Partial<Addon> = {}): Addon =>
     ({

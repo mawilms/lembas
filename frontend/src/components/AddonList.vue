@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { internal } from '@/wailsjs/go/models.ts'
-import { InstallAddon, UpdateAddon } from '@/wailsjs/go/main/App'
-import Addon = internal.Addon
+import { InstallAddon, UpdateAddon } from '@bindings/github.com/mawilms/lembas/app'
+import type { Addon } from '@bindings/github.com/mawilms/lembas/internal'
 
 const props = defineProps<{
     addons: Addon[]

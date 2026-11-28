@@ -10,9 +10,13 @@ import { configDefaults } from 'vitest/config'
 // https://vite.dev/config/
 export default defineConfig({
     plugins: [tailwindcss(), vue(), vueDevTools(), ui()],
+    server: {
+        host: '127.0.0.1',
+    },
     resolve: {
         alias: {
             '@': fileURLToPath(new URL('./src', import.meta.url)),
+            '@bindings': fileURLToPath(new URL('./bindings', import.meta.url)),
         },
     },
     test: {
