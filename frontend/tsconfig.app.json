@@ -9,6 +9,7 @@
     // Path mapping for cleaner imports.
     "paths": {
         "@/*": ["./src/*"],
+        "@bindings/*": ["./bindings/*"],
         "#build/ui/*": ["./node_modules/.nuxt-ui/ui/*"]
     },
 

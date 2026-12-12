@@ -3,7 +3,6 @@ package main
 import (
 	"github.com/labstack/gommon/log"
 	"github.com/mawilms/lembas/internal"
-	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 type AddonMap struct {
@@ -107,7 +106,7 @@ func (a *App) InstallAddon(id int, force bool) error {
 		IsInstalled: true,
 	}
 
-	runtime.EventsEmit(a.ctx, "install:success", AddonMap{
+	a.wailsApp.Event.Emit("install:success", AddonMap{
 		LocalAddons:  a.localAddons,
 		RemoteAddons: a.remoteAddons,
 	})
@@ -147,7 +146,7 @@ func (a *App) DeleteAddon(id int) error {
 	a.remoteAddons[id] = remoteAddon
 	delete(a.localAddons, id)
 
-	runtime.EventsEmit(a.ctx, "delete:success", AddonMap{
+	a.wailsApp.Event.Emit("delete:success", AddonMap{
 		LocalAddons:  a.localAddons,
 		RemoteAddons: a.remoteAddons,
 	})
