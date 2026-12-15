@@ -19,25 +19,25 @@ export const useAddonsStore = defineStore('addons', () => {
         const fetchedAddons = await GetAddons(forceReload)
 
         addons.value = sortAddons(
-            Object.values(fetchedAddons.localAddons).filter((addon): addon is Addon => addon !== undefined),
+            Object.values(fetchedAddons.localAddons ?? {}).filter((addon): addon is Addon => addon !== undefined),
             false
         )
         remoteAddons.value = sortAddons(
-            Object.values(fetchedAddons.remoteAddons).filter((addon): addon is Addon => addon !== undefined),
+            Object.values(fetchedAddons.remoteAddons ?? {}).filter((addon): addon is Addon => addon !== undefined),
             false
         )
     }
 
     const setAddons = (newAddons: AddonMap['localAddons']) => {
         addons.value = sortAddons(
-            Object.values(newAddons).filter((addon): addon is Addon => addon !== undefined),
+            Object.values(newAddons ?? {}).filter((addon): addon is Addon => addon !== undefined),
             false
         )
     }
 
     const setRemoteAddons = (newAddons: AddonMap['remoteAddons']) => {
         remoteAddons.value = sortAddons(
-            Object.values(newAddons).filter((addon): addon is Addon => addon !== undefined),
+            Object.values(newAddons ?? {}).filter((addon): addon is Addon => addon !== undefined),
             false
         )
     }

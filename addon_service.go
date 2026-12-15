@@ -1,6 +1,8 @@
 package main
 
 import (
+	"fmt"
+
 	"github.com/labstack/gommon/log"
 	"github.com/mawilms/lembas/internal"
 )
@@ -128,16 +130,18 @@ func (a *App) DeleteAddon(id int) error {
 	files, err := a.addonModel.GetFiles(id)
 	if err != nil {
 		log.Errorf("%v", err)
-		return nil
+		return fmt.Errorf("get addon file inventory: %w", err)
 	}
 
 	if err := a.installer.DeleteFiles(a.settings.AddonDirectory, files); err != nil {
-		return nil
+		log.Errorf("%v", err)
+		return fmt.Errorf("delete addon files: %w", err)
 	}
 
 	err = a.addonModel.Delete(id)
 	if err != nil {
-		return nil
+		log.Errorf("%v", err)
+		return fmt.Errorf("delete addon record: %w", err)
 	}
 
 	remoteAddon := a.remoteAddons[id]
