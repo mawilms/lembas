@@ -8,10 +8,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Install linux deps
+        run: sudo apt update && sudo apt install libgtk-4-1 libwebkitgtk-6.0-dev
+
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
-          go-version: '1.26'
+          go-version: '1.27'
+
+      - name: Install Wails
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v6
@@ -22,6 +28,9 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
+
+      - name: Generate wails bindings
+        run: wails3 generate bindings -ts -i
 
       - name: Install frontend dependencies
         working-directory: frontend

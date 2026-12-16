@@ -1,22 +1,27 @@
 package main
 
 import (
+	"errors"
 	"reflect"
 	"testing"
 
 	"github.com/mawilms/lembas/internal"
 )
 
-type MockDatabaseModel struct{}
-
-func (m *MockDatabaseModel) Delete(id int) error {
-	//TODO implement me
-	panic("implement me")
+type MockDatabaseModel struct {
+	files       []string
+	filesErr    error
+	deleteErr   error
+	deleteCalls int
 }
 
-func (m *MockDatabaseModel) GetFiles(id int) ([]string, error) {
-	//TODO implement me
-	panic("implement me")
+func (m *MockDatabaseModel) Delete(_ int) error {
+	m.deleteCalls++
+	return m.deleteErr
+}
+
+func (m *MockDatabaseModel) GetFiles(_ int) ([]string, error) {
+	return m.files, m.filesErr
 }
 
 func (m *MockDatabaseModel) SetupDb() error {
@@ -180,6 +185,35 @@ func TestGetLocalAddons(t *testing.T) {
 
 			if !reflect.DeepEqual(got, tt.want) {
 				t.Errorf("unable to fetch local addons. Got %v, expected %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestDeleteAddonPropagatesErrorsAndKeepsDatabaseRecord(t *testing.T) {
+	tests := []struct {
+		name            string
+		db              *MockDatabaseModel
+		wantDeleteCalls int
+	}{
+		{name: "inventory lookup", db: &MockDatabaseModel{filesErr: errors.New("inventory unavailable")}},
+		{name: "unsafe inventory", db: &MockDatabaseModel{files: []string{"../outside"}, deleteErr: errors.New("must not delete")}},
+		{name: "database record", db: &MockDatabaseModel{files: []string{"LUI/file"}, deleteErr: errors.New("database unavailable")}, wantDeleteCalls: 1},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			app := App{
+				addonModel: tt.db,
+				installer:  &internal.Installer{},
+				settings:   internal.Settings{AddonDirectory: t.TempDir()},
+			}
+
+			if err := app.DeleteAddon(12345); err == nil {
+				t.Fatal("DeleteAddon() expected error")
+			}
+			if tt.db.deleteCalls != tt.wantDeleteCalls {
+				t.Fatalf("database Delete() called %d times, want %d", tt.db.deleteCalls, tt.wantDeleteCalls)
 			}
 		})
 	}
