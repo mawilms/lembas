@@ -8,6 +8,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Install linux deps
+        run: apt update && apt install gtk4 webkitgtk-6.0
+
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
@@ -26,16 +29,16 @@ jobs:
         with:
           node-version: 24
 
-      - name: Build application
-        run: wails3 build
+      - name: Generate wails bindings
+        run: wails3 generate bindings -ts -i
 
-#      - name: Install frontend dependencies
-#        working-directory: frontend
-#        run: pnpm install --frozen-lockfile
-#
-#      - name: Build frontend
-#        working-directory: frontend
-#        run: pnpm run build-only
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Build frontend
+        working-directory: frontend
+        run: pnpm run build-only
 
       - name: Golang tests
         run: go test ./...
